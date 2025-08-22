@@ -11,8 +11,39 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
+import mustache from "mustache";
+
+import routes from "./routes.json";
+import template from "./redirect.html";
+
+mustache.parse(template);
+
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
-		return new Response('Hello World!');
+		const url = new URL(request.url);
+
+		for (const [host, hostConfig] of Object.entries(routes)) {
+			if (url.hostname == host) {
+				for (const [path, pathConfig] of Object.entries(hostConfig)){
+					if (url.pathname.startsWith(path)) {
+						const pkg = `${host}${path}`;
+						return new Response(
+							mustache.render(template, {
+								pkg,
+								...pathConfig,
+							}), {
+								headers: {
+									"content-type": "text/html"
+								}
+							}
+						);
+					}
+				}
+			}
+		}
+		
+		return new Response('directory not found', {
+			status: 404,
+		});
 	},
 } satisfies ExportedHandler<Env>;
