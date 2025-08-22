@@ -1,6 +1,6 @@
 {
   "go.bonk.build": {
-		"/": {
+		"": {
 			"vcs": "git",
 			"repo": "github.com/bonk-build/bonk",
 			"redirect": "https://bonk.build/"
