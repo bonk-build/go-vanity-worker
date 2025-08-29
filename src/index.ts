@@ -14,7 +14,7 @@
 import mustache from "mustache";
 
 import routes from "./routes.json";
-import template from "./redirect.html";
+import template from "./import.html";
 
 mustache.parse(template);
 
@@ -27,16 +27,22 @@ export default {
 				for (const [path, pathConfig] of Object.entries(hostConfig)){
 					if (url.pathname.startsWith(path)) {
 						const pkg = `${host}${path}`;
-						return new Response(
-							mustache.render(template, {
-								pkg,
-								...pathConfig,
-							}), {
-								headers: {
-									"content-type": "text/html"
+
+						const goGet = url.searchParams.get("go-get")
+						if (goGet && parseInt(goGet) == 1) {
+							return new Response(
+								mustache.render(template, {
+									pkg,
+									...pathConfig,
+								}), {
+									headers: {
+										"content-type": "text/html"
+									}
 								}
-							}
-						);
+							);
+						} else {
+							return Response.redirect("https://pkg.go.dev/" + pkg, 308);
+						}
 					}
 				}
 			}
